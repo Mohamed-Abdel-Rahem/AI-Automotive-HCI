@@ -1,0 +1,222 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    RUNTIME DIAGNOSIS — AGGRESSIVE DEBUG                  ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+CHANGES MADE
+------------
+Added extensive print() statements at EVERY critical point to trace execution:
+
+1. modules/gesture_detector.py
+   - Thread loop start
+   - Frame processing count every 100 frames
+   - Pose detection/loss
+   - Wrist tracking initialization
+   - EVERY frame: wrist coordinates, deltas, cumulative values, thresholds
+   - Gesture detection with full details
+   - _trigger() entry with cooldown check
+   - State update confirmation
+
+2. modules/context_detector.py
+   - Thread loop start with DEEPFACE_INTERVAL
+   - Frame count every 100 frames
+   - DeepFace analysis start
+   - DeepFace results type and keys
+   - Extracted gender/emotion
+   - Face region calculations
+   - State update confirmation
+   - Exception details
+
+3. main_launcher.py
+   - _handle_gesture() entry (every frame if gesture != NONE)
+   - Gesture value read from state
+   - Gesture consumption
+   - Menu state
+   - Action execution with function names
+
+WHAT TO LOOK FOR
+----------------
+Run: myenv\Scripts\python.exe main_launcher.py
+
+Watch console output to identify EXACT failure point:
+
+┌─ GESTURE PIPELINE ────────────────────────────────────────────────────────┐
+│                                                                           │
+│  1. Thread starts:                                                        │
+│     [GESTURE DEBUG] Thread loop started, running=True                    │
+│                                                                           │
+│  2. Frames processing:                                                    │
+│     [GESTURE DEBUG] Processed 100 frames, pose_detected=False            │
+│     [GESTURE DEBUG] Processed 200 frames, pose_detected=True             │
+│                                                                           │
+│  3. Pose detected:                                                        │
+│     [GESTURE DEBUG] ✓✓✓ Pose DETECTED! Landmarks count: 33               │
+│                                                                           │
+│  4. Wrist tracking starts:                                                │
+│     [GESTURE DEBUG] Wrist tracking initialized at (320,240)              │
+│                                                                           │
+│  5. EVERY frame shows wrist movement:                                     │
+│     [GESTURE DEBUG] Wrist:(320,240) dx= +2.0 dy= +1.0 | CUM: dx= +12.3  │
+│                            dy= +3.5 | THRESH: h=51.2 v=38.4 | buf=5      │
+│                                                                           │
+│  6. When cumulative exceeds threshold:                                    │
+│     [GESTURE DEBUG] *** HORIZONTAL GESTURE DETECTED ***                   │
+│     [GESTURE DEBUG] Type: RIGHT                                           │
+│     [GESTURE DEBUG] cum_dx: 58.7 (threshold: 51.2)                       │
+│     [GESTURE DEBUG] score: 0.92                                           │
+│     [GESTURE DEBUG] Calling _trigger()...                                 │
+│                                                                           │
+│  7. _trigger() called:                                                    │
+│     [GESTURE DEBUG] _trigger() called: name=RIGHT, score=0.92            │
+│     [GESTURE DEBUG] Current time: 1715625123.456                          │
+│     [GESTURE DEBUG] Last gesture time: 0.000                              │
+│     [GESTURE DEBUG] Time since last: 1715625123.456s                      │
+│     [GESTURE DEBUG] Cooldown: 0.8s                                        │
+│     [GESTURE DEBUG] Cooldown OK, setting state...                         │
+│     [GESTURE DEBUG] State updated:                                        │
+│     [GESTURE DEBUG]   state.last_gesture = RIGHT                          │
+│     [GESTURE DEBUG]   state.gesture_confidence = 0.92                     │
+│     [GESTURE DEBUG]   state.gesture_time = 1715625123.456                 │
+│                                                                           │
+│     ============================================================           │
+│     [GESTURE] ✓✓✓ RIGHT TRIGGERED ✓✓✓                                   │
+│     [GESTURE] Confidence: 92%                                             │
+│     ============================================================           │
+│                                                                           │
+│  8. Main loop reads gesture:                                              │
+│     [MAIN DEBUG] _handle_gesture() called, gesture=RIGHT                  │
+│     [MAIN DEBUG] Gesture is NOT NONE: RIGHT                               │
+│     [MAIN DEBUG] Consuming gesture and executing action...                │
+│     [MAIN DEBUG] Gesture consumed, state.last_gesture now = NONE          │
+│     [MAIN DEBUG] menu_open = False                                        │
+│     [MAIN DEBUG] Executing: _next_image()                                 │
+│     [MAIN] → Next image                                                   │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ CONTEXT PIPELINE ────────────────────────────────────────────────────────┐
+│                                                                           │
+│  1. Thread starts:                                                        │
+│     [CONTEXT DEBUG] Thread loop started, running=True                    │
+│     [CONTEXT DEBUG] DEEPFACE_INTERVAL=30 frames                          │
+│                                                                           │
+│  2. Frames counting:                                                      │
+│     [CONTEXT DEBUG] Frame count: 100, analyzing=False                    │
+│     [CONTEXT DEBUG] Frame count: 200, analyzing=False                    │
+│                                                                           │
+│  3. Analysis triggered:                                                   │
+│     [CONTEXT DEBUG] *** Starting DeepFace analysis (frame 30) ***        │
+│     [CONTEXT DEBUG] _analyze() called, frame shape: (480, 640, 3)        │
+│     [CONTEXT DEBUG] Calling DeepFace.analyze()...                        │
+│                                                                           │
+│  4. DeepFace returns:                                                     │
+│     [CONTEXT DEBUG] DeepFace.analyze() returned: <class 'list'>          │
+│     [CONTEXT DEBUG] Results is list, length=1                            │
+│     [CONTEXT DEBUG] Results keys: dict_keys(['age', 'region', ...])      │
+│     [CONTEXT DEBUG] Extracted: gender=Man, emotion=happy                  │
+│     [CONTEXT DEBUG] face_h=120, img_h=480, norm_h=0.250, distance=near   │
+│     [CONTEXT DEBUG] State updated successfully                            │
+│     [CONTEXT DEBUG] _analyze() finished, analyzing=False                  │
+│                                                                           │
+│  5. OR if exception:                                                      │
+│     [CONTEXT DEBUG] *** EXCEPTION in DeepFace: ValueError: Face not ...  │
+│     [CONTEXT DEBUG] _analyze() finished, analyzing=False                  │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+DIAGNOSIS SCENARIOS
+-------------------
+
+SCENARIO 1: No wrist tracking messages
+  Problem: Pose not detected
+  Look for: Missing "[GESTURE DEBUG] ✓✓✓ Pose DETECTED!"
+  Cause: Not standing in frame, poor lighting, MediaPipe not working
+  Fix: Stand fully in frame, improve lighting
+
+SCENARIO 2: Wrist tracking but cumulative never exceeds threshold
+  Problem: Movement too small
+  Look for: cum_dx always < 51.2, cum_dy always < 38.4
+  Cause: Hand movement too subtle
+  Fix: Swipe faster/bigger, move entire arm
+
+SCENARIO 3: Gesture detected but _trigger() blocked
+  Problem: Cooldown active
+  Look for: "[GESTURE DEBUG] *** BLOCKED BY COOLDOWN ***"
+  Cause: Previous gesture too recent
+  Fix: Wait 0.8 seconds between gestures
+
+SCENARIO 4: _trigger() called but state not updated
+  Problem: State manager issue
+  Look for: _trigger() called but no "State updated" message
+  Cause: state.update() failing
+  Fix: Check state_manager.py for errors
+
+SCENARIO 5: State updated but main loop doesn't see it
+  Problem: Main loop not reading state
+  Look for: State updated but no "[MAIN DEBUG] _handle_gesture() called"
+  Cause: Main loop not calling _handle_gesture()
+  Fix: Check main loop is running
+
+SCENARIO 6: Main loop sees gesture but action doesn't execute
+  Problem: Action function failing
+  Look for: "[MAIN DEBUG] Executing: _next_image()" but no image change
+  Cause: _next_image() or image_manager failing
+  Fix: Check image_manager.py and _next_image() function
+
+SCENARIO 7: DeepFace never starts
+  Problem: Context thread not running
+  Look for: Missing "[CONTEXT DEBUG] Thread loop started"
+  Cause: DeepFace not installed or context_detector not starting
+  Fix: Install deepface or check logs/errors.log
+
+SCENARIO 8: DeepFace starts but throws exception
+  Problem: Face not detected or DeepFace error
+  Look for: "[CONTEXT DEBUG] *** EXCEPTION in DeepFace: ..."
+  Cause: No face in frame or DeepFace issue
+  Fix: Move face closer to camera, improve lighting
+
+EXPECTED OUTPUT (WORKING SYSTEM)
+---------------------------------
+When you swipe right hand left, you should see:
+
+[GESTURE DEBUG] Wrist:(320,240) dx= -5.0 dy= +1.0 | CUM: dx= -12.3 ...
+[GESTURE DEBUG] Wrist:(315,241) dx= -5.0 dy= +1.0 | CUM: dx= -17.8 ...
+[GESTURE DEBUG] Wrist:(308,242) dx= -7.0 dy= +1.0 | CUM: dx= -29.4 ...
+[GESTURE DEBUG] Wrist:(298,243) dx=-10.0 dy= +1.0 | CUM: dx= -44.7 ...
+[GESTURE DEBUG] Wrist:(285,244) dx=-13.0 dy= +1.0 | CUM: dx= -62.2 ...
+
+[GESTURE DEBUG] *** HORIZONTAL GESTURE DETECTED ***
+[GESTURE DEBUG] Type: LEFT
+[GESTURE DEBUG] cum_dx: -62.2 (threshold: 51.2)
+[GESTURE DEBUG] score: 0.97
+[GESTURE DEBUG] Calling _trigger()...
+
+[GESTURE DEBUG] _trigger() called: name=LEFT, score=0.97
+[GESTURE DEBUG] Cooldown OK, setting state...
+[GESTURE DEBUG] State updated:
+[GESTURE DEBUG]   state.last_gesture = LEFT
+
+============================================================
+[GESTURE] ✓✓✓ LEFT TRIGGERED ✓✓✓
+[GESTURE] Confidence: 97%
+============================================================
+
+[MAIN DEBUG] _handle_gesture() called, gesture=LEFT
+[MAIN DEBUG] Gesture is NOT NONE: LEFT
+[MAIN DEBUG] Consuming gesture and executing action...
+[MAIN DEBUG] menu_open = False
+[MAIN DEBUG] Executing: _prev_image()
+[MAIN] → Previous image
+
+NEXT STEPS
+----------
+1. Run: myenv\Scripts\python.exe main_launcher.py
+2. Watch console output carefully
+3. Identify which step in the pipeline fails
+4. Report EXACT console output at failure point
+5. I will fix the specific issue
+
+The aggressive debug output will show EXACTLY where the failure occurs.
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                    RUN NOW AND REPORT CONSOLE OUTPUT                     ║
+╚══════════════════════════════════════════════════════════════════════════╝

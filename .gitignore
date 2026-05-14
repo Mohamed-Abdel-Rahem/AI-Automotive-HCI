@@ -1,0 +1,14 @@
+venv311/
+venv/
+myenv/
+env/
+__pycache__/
+*.pyc
+logs/
+*.log
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.h5
+*.pb

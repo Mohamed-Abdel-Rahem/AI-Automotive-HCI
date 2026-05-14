@@ -1,0 +1,185 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║           AI AUTOMOTIVE INTERACTION SYSTEM — DATA FLOW                   ║
+║                         Phase II Complete                                ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌─ CAMERA THREAD ───────────────────────────────────────────────────────────┐
+│                                                                           │
+│  camera_manager (background thread)                                      │
+│       │                                                                   │
+│       ├─ cv2.VideoCapture(0)                                             │
+│       ├─ Read frame @ 30 FPS                                             │
+│       └─ state.latest_frame = frame                                      │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+                                   │
+                                   ▼
+┌─ GESTURE THREAD ──────────────────────────────────────────────────────────┐
+│                                                                           │
+│  gesture_detector (background thread @ 100 Hz)                           │
+│       │                                                                   │
+│       ├─ Get frame from camera_manager                                   │
+│       ├─ MediaPipe Pose: results = pose.process(rgb)                     │
+│       │                                                                   │
+│       ├─ IF pose detected:                                               │
+│       │    ├─ state.pose_detected = True                                 │
+│       │    ├─ state.pose_landmarks = results.pose_landmarks  ◄─ NEW     │
+│       │    ├─ Track right wrist (landmark 16)                            │
+│       │    ├─ Accumulate displacement over 12 frames                     │
+│       │    └─ IF cumulative dx/dy > 15% frame size:                      │
+│       │         ├─ Determine gesture (LEFT/RIGHT/UP/DOWN)                │
+│       │         ├─ state.last_gesture = gesture                          │
+│       │         ├─ state.gesture_confidence = score                      │
+│       │         └─ state.gesture_time = now                              │
+│       │                                                                   │
+│       └─ HOLD detection: wrist still for 45 frames                       │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+                                   │
+                                   ▼
+┌─ CONTEXT THREAD ──────────────────────────────────────────────────────────┐
+│                                                                           │
+│  context_detector (background thread, every 30 frames)                   │
+│       │                                                                   │
+│       ├─ Get frame from camera_manager                                   │
+│       ├─ DeepFace.analyze(frame, actions=["gender", "emotion"])          │
+│       │                                                                   │
+│       └─ IF face detected:                                               │
+│            ├─ state.gender = "Man" / "Woman"                             │
+│            ├─ state.emotion = "happy" / "sad" / etc.                     │
+│            ├─ state.face_detected = True                                 │
+│            ├─ state.user_distance = "near" / "far"                       │
+│            └─ state.mode = MODE_ACTIVE                                   │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+                                   │
+                                   ▼
+┌─ MAIN LOOP (30 FPS) ──────────────────────────────────────────────────────┐
+│                                                                           │
+│  main_launcher.main()                                                    │
+│       │                                                                   │
+│       ├─ Get frame from camera_manager                                   │
+│       │                                                                   │
+│       ├─ _handle_gesture()                                               │
+│       │    ├─ Read state.last_gesture                                    │
+│       │    ├─ IF gesture != NONE:                                        │
+│       │    │    ├─ IF menu_open:                                         │
+│       │    │    │    ├─ LEFT/RIGHT → circular_menu.navigate()            │
+│       │    │    │    ├─ DOWN → circular_menu.close()                     │
+│       │    │    │    └─ HOLD → confirm selection                         │
+│       │    │    └─ ELSE:                                                 │
+│       │    │         ├─ LEFT/RIGHT → _prev_image() / _next_image()       │
+│       │    │         │                state.photo_index ±1               │
+│       │    │         └─ UP → circular_menu.open()                        │
+│       │    └─ state.last_gesture = NONE  (consume)                       │
+│       │                                                                   │
+│       ├─ _composite_car_image(frame)  ◄─ NEW                            │
+│       │    ├─ Get car image: image_manager.get_car_image(view, index)   │
+│       │    ├─ Resize to 160×120 thumbnail                                │
+│       │    ├─ Paste top-left corner                                      │
+│       │    ├─ Draw label: "FRONT [1/4]"                                  │
+│       │    └─ IF gender detected:                                        │
+│       │         └─ Draw badge: "Man" (orange) / "Woman" (purple)         │
+│       │                                                                   │
+│       ├─ circular_menu.draw(frame)                                       │
+│       │    ├─ Animate scale: lerp(current, target, 0.12)                 │
+│       │    ├─ IF scale > 0.01:                                           │
+│       │    │    ├─ Draw sectors (highlighted = cyan, others = dark)      │
+│       │    │    ├─ Draw labels on sectors                                │
+│       │    │    └─ Draw center circle with selected item                 │
+│       │    └─ Blend with alpha = 0.72                                    │
+│       │                                                                   │
+│       ├─ ui_renderer.render(frame)  ◄─ ENHANCED                         │
+│       │    │                                                              │
+│       │    ├─ _draw_pose_landmarks(frame)  ◄─ NEW                       │
+│       │    │    ├─ Read state.pose_landmarks                             │
+│       │    │    └─ IF landmarks:                                         │
+│       │    │         └─ mp_drawing.draw_landmarks(                       │
+│       │    │              frame, landmarks, POSE_CONNECTIONS,            │
+│       │    │              cyan skeleton, green joints)                   │
+│       │    │                                                              │
+│       │    ├─ _draw_gesture_flash(frame)  ◄─ NEW                        │
+│       │    │    ├─ Read state.last_gesture, state.gesture_time          │
+│       │    │    ├─ IF gesture != NONE AND elapsed < 1.0s:               │
+│       │    │    │    ├─ Draw semi-transparent background pill           │
+│       │    │    │    ├─ Draw large text: "<-- LEFT" / "RIGHT -->"       │
+│       │    │    │    └─ Fade alpha: 1.0 → 0.0 over 1 second             │
+│       │    │    └─ (Makes gestures visually obvious)                     │
+│       │    │                                                              │
+│       │    ├─ _draw_top_bar(frame)                                       │
+│       │    │    ├─ FPS: 30 (green if ≥20, yellow if <20)                │
+│       │    │    ├─ MODE: ACTIVE / IDLE                                   │
+│       │    │    └─ SOCKET: ON / OFF                                      │
+│       │    │                                                              │
+│       │    ├─ _draw_bottom_bar(frame)                                    │
+│       │    │    ├─ GESTURE: RIGHT (92%)                                  │
+│       │    │    ├─ CONTEXT: Man | happy                                  │
+│       │    │    └─ MENU: OPEN / CLOSED                                   │
+│       │    │                                                              │
+│       │    └─ IF DEBUG_MODE:                                             │
+│       │         └─ _draw_debug_panel(frame)  ◄─ ENHANCED                │
+│       │              ├─ FPS, Gesture, Conf, Pose                         │
+│       │              ├─ Gender, Emotion, Distance                        │
+│       │              ├─ View: front[0]  ◄─ NEW                           │
+│       │              ├─ Menu item: Sports Cars  ◄─ NEW                   │
+│       │              └─ Thread status (all threads)                      │
+│       │                                                                   │
+│       ├─ cv2.imshow("AI Automotive Interaction System", frame)           │
+│       │                                                                   │
+│       └─ Handle keyboard:                                                │
+│            ├─ Q → quit                                                    │
+│            ├─ M → toggle menu                                            │
+│            ├─ A/← → _prev_image()  ◄─ NEW                               │
+│            ├─ D/→ → _next_image()  ◄─ NEW                               │
+│            └─ V → _cycle_view()  ◄─ NEW                                 │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+                                   │
+                                   ▼
+┌─ DISPLAY ─────────────────────────────────────────────────────────────────┐
+│                                                                           │
+│  Final frame composition (top to bottom):                                │
+│                                                                           │
+│  ┌────────────────────────────────────────────────────────────────────┐  │
+│  │ [TOP BAR] FPS: 30  MODE: ACTIVE  SOCKET: OFF                      │  │
+│  ├────────────────────────────────────────────────────────────────────┤  │
+│  │                                                                    │  │
+│  │  ┌─────────────┐                          ┌──────────────────┐   │  │
+│  │  │ Car Thumb   │                          │ DEBUG PANEL      │   │  │
+│  │  │ FRONT [1/4] │                          │ FPS: 30          │   │  │
+│  │  │ Man         │  ◄─ NEW                  │ Gesture: RIGHT   │   │  │
+│  │  └─────────────┘                          │ Pose: YES        │   │  │
+│  │                                            │ Gender: Man      │   │  │
+│  │                                            │ View: front[0]   │   │  │
+│  │         ┌──────────────────┐              │ Menu: Sports Cars│   │  │
+│  │         │  [ HOLD ]        │  ◄─ Flash    └──────────────────┘   │  │
+│  │         └──────────────────┘                                     │  │
+│  │                                                                    │  │
+│  │              ●  Cyan skeleton  ●  ◄─ NEW                          │  │
+│  │             /│\                                                    │  │
+│  │            / │ \  Green joints                                    │  │
+│  │             / \                                                    │  │
+│  │            /   \                                                   │  │
+│  │                                                                    │  │
+│  │                    ◉ Circular Menu ◉  (when open)                 │  │
+│  │                   /  Sports Cars  \                               │  │
+│  │                  │   SUVs    Exit  │                              │  │
+│  │                   \  Settings    /                                │  │
+│  │                                                                    │  │
+│  ├────────────────────────────────────────────────────────────────────┤  │
+│  │ [BOTTOM BAR] GESTURE: RIGHT (92%)  CONTEXT: Man|happy  MENU: OPEN│  │
+│  └────────────────────────────────────────────────────────────────────┘  │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════╗
+║                         KEY IMPROVEMENTS                                 ║
+╠══════════════════════════════════════════════════════════════════════════╣
+║  ✅ Pose landmarks written to state → skeleton visible                   ║
+║  ✅ Heuristic gesture detection → fast, reliable (120ms)                 ║
+║  ✅ Gesture flash banner → immediate visual feedback                     ║
+║  ✅ Car thumbnail compositing → images visible                           ║
+║  ✅ Gender badge → context awareness visible                             ║
+║  ✅ Enhanced debug panel → all state visible                             ║
+║  ✅ Keyboard shortcuts → A/D/V for testing                               ║
+╚══════════════════════════════════════════════════════════════════════════╝

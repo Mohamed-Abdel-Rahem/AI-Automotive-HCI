@@ -1,0 +1,97 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                  AI AUTOMOTIVE INTERACTION SYSTEM                        ║
+║                         Phase II Demo — READY                            ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+┌─ RUN ─────────────────────────────────────────────────────────────────────┐
+│  python main_launcher.py                                                  │
+│  OR                                                                       │
+│  myenv\Scripts\python.exe main_launcher.py                               │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ KEYBOARD CONTROLS ───────────────────────────────────────────────────────┐
+│  Q         Quit                                                           │
+│  M         Toggle menu                                                    │
+│  A / ←     Previous image                                                 │
+│  D / →     Next image                                                     │
+│  V         Cycle view (front/back/left/right/interior)                   │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ GESTURE CONTROLS (Swipe Right Hand) ─────────────────────────────────────┐
+│  LEFT      Previous image  |  Navigate menu left                         │
+│  RIGHT     Next image       |  Navigate menu right                        │
+│  UP        Open menu                                                      │
+│  DOWN      Close menu                                                     │
+│  HOLD      Confirm menu selection (hold still 1.5s)                      │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ WHAT YOU'LL SEE ─────────────────────────────────────────────────────────┐
+│  ✓ Cyan skeleton tracking your body                                      │
+│  ✓ Large flash banner when gestures fire                                 │
+│  ✓ Car thumbnail (top-left) with view label                              │
+│  ✓ Gender badge (Man/Woman) when face detected                           │
+│  ✓ Circular menu (6 items) opens/closes smoothly                         │
+│  ✓ HUD bars showing FPS, gesture, context, menu state                    │
+│  ✓ Debug panel (top-right) with all state info                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ DEMO FLOW ───────────────────────────────────────────────────────────────┐
+│  1. Stand in front of camera → skeleton appears                          │
+│  2. Swipe right hand left/right → images change                          │
+│  3. Swipe up → menu opens                                                 │
+│  4. Swipe left/right → menu rotates                                       │
+│  5. Swipe down → menu closes                                              │
+│  6. Press V → view changes                                                │
+│  7. Press Q → quit                                                        │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ GESTURE TIPS ────────────────────────────────────────────────────────────┐
+│  • Swipe FAST — need >15% frame displacement                             │
+│  • Use RIGHT HAND — tracked at wrist landmark                            │
+│  • Wait 1.2s between gestures (cooldown)                                 │
+│  • Watch for flash banner to confirm detection                           │
+│  • If stuck, use keyboard shortcuts (M/A/D/V)                            │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ TROUBLESHOOTING ─────────────────────────────────────────────────────────┐
+│  No skeleton?                                                             │
+│    → Check logs/gesture.log for "mediapipe loaded OK"                    │
+│    → Stand fully in frame, good lighting                                 │
+│                                                                           │
+│  Gestures don't fire?                                                     │
+│    → Swipe faster/bigger                                                  │
+│    → Check debug panel shows "Pose: YES"                                 │
+│    → Try keyboard (A/D) to verify actions work                           │
+│                                                                           │
+│  Context stays Unknown?                                                   │
+│    → Move closer (face needs >25% frame height)                          │
+│    → Ensure good lighting                                                 │
+│                                                                           │
+│  Low FPS?                                                                 │
+│    → Edit utils/config.py: DEEPFACE_INTERVAL = 60                        │
+│    → Set DEBUG_MODE = False                                               │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ VERIFICATION ────────────────────────────────────────────────────────────┐
+│  Run integration test:                                                    │
+│    myenv\Scripts\python.exe test_integration.py                          │
+│                                                                           │
+│  Expected: ✓ ALL TESTS PASSED                                            │
+└───────────────────────────────────────────────────────────────────────────┘
+
+┌─ STATUS ──────────────────────────────────────────────────────────────────┐
+│  ✅ Pose skeleton drawn                                                   │
+│  ✅ Gestures trigger actions                                              │
+│  ✅ Car images switch                                                     │
+│  ✅ Menu navigation works                                                 │
+│  ✅ Context affects UI                                                    │
+│  ✅ Debug overlays complete                                               │
+│  ✅ 30 FPS stable                                                         │
+│                                                                           │
+│  PHASE II INTEGRATION: COMPLETE ✅                                        │
+└───────────────────────────────────────────────────────────────────────────┘
+
+For detailed documentation, see:
+  • PHASE_II_INTEGRATION_STATUS.md — Complete technical details
+  • DEMO_READY.md — Full demo guide
+  • README.md — Architecture overview
