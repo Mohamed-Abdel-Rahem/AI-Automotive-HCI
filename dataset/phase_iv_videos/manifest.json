@@ -1,0 +1,184 @@
+{
+  "videos": [
+    {
+      "file": "dataset/phase_iv_videos/gesture_01_circle.mp4",
+      "type": "gesture",
+      "shape": "circle",
+      "duration_seconds": 6
+    },
+    {
+      "file": "dataset/phase_iv_videos/gesture_02_square.mp4",
+      "type": "gesture",
+      "shape": "square",
+      "duration_seconds": 7
+    },
+    {
+      "file": "dataset/phase_iv_videos/gesture_03_triangle.mp4",
+      "type": "gesture",
+      "shape": "triangle",
+      "duration_seconds": 8
+    },
+    {
+      "file": "dataset/phase_iv_videos/gesture_04_zigzag.mp4",
+      "type": "gesture",
+      "shape": "zigzag",
+      "duration_seconds": 9
+    },
+    {
+      "file": "dataset/phase_iv_videos/gesture_05_circle.mp4",
+      "type": "gesture",
+      "shape": "circle",
+      "duration_seconds": 10
+    },
+    {
+      "file": "dataset/phase_iv_videos/gesture_06_square.mp4",
+      "type": "gesture",
+      "shape": "square",
+      "duration_seconds": 6
+    },
+    {
+      "file": "dataset/phase_iv_videos/gesture_07_triangle.mp4",
+      "type": "gesture",
+      "shape": "triangle",
+      "duration_seconds": 7
+    },
+    {
+      "file": "dataset/phase_iv_videos/gesture_08_zigzag.mp4",
+      "type": "gesture",
+      "shape": "zigzag",
+      "duration_seconds": 8
+    },
+    {
+      "file": "dataset/phase_iv_videos/gesture_09_circle.mp4",
+      "type": "gesture",
+      "shape": "circle",
+      "duration_seconds": 9
+    },
+    {
+      "file": "dataset/phase_iv_videos/gesture_10_square.mp4",
+      "type": "gesture",
+      "shape": "square",
+      "duration_seconds": 10
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_01_circle.mp4",
+      "type": "object",
+      "shape": "circle",
+      "duration_seconds": 6
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_02_square.mp4",
+      "type": "object",
+      "shape": "square",
+      "duration_seconds": 7
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_03_triangle.mp4",
+      "type": "object",
+      "shape": "triangle",
+      "duration_seconds": 8
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_04_zigzag.mp4",
+      "type": "object",
+      "shape": "zigzag",
+      "duration_seconds": 9
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_05_circle.mp4",
+      "type": "object",
+      "shape": "circle",
+      "duration_seconds": 10
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_06_square.mp4",
+      "type": "object",
+      "shape": "square",
+      "duration_seconds": 6
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_07_triangle.mp4",
+      "type": "object",
+      "shape": "triangle",
+      "duration_seconds": 7
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_08_zigzag.mp4",
+      "type": "object",
+      "shape": "zigzag",
+      "duration_seconds": 8
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_09_circle.mp4",
+      "type": "object",
+      "shape": "circle",
+      "duration_seconds": 9
+    },
+    {
+      "file": "dataset/phase_iv_videos/object_10_square.mp4",
+      "type": "object",
+      "shape": "square",
+      "duration_seconds": 10
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_01_circle.mp4",
+      "type": "laser",
+      "shape": "circle",
+      "duration_seconds": 6
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_02_square.mp4",
+      "type": "laser",
+      "shape": "square",
+      "duration_seconds": 7
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_03_triangle.mp4",
+      "type": "laser",
+      "shape": "triangle",
+      "duration_seconds": 8
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_04_zigzag.mp4",
+      "type": "laser",
+      "shape": "zigzag",
+      "duration_seconds": 9
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_05_circle.mp4",
+      "type": "laser",
+      "shape": "circle",
+      "duration_seconds": 10
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_06_square.mp4",
+      "type": "laser",
+      "shape": "square",
+      "duration_seconds": 6
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_07_triangle.mp4",
+      "type": "laser",
+      "shape": "triangle",
+      "duration_seconds": 7
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_08_zigzag.mp4",
+      "type": "laser",
+      "shape": "zigzag",
+      "duration_seconds": 8
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_09_circle.mp4",
+      "type": "laser",
+      "shape": "circle",
+      "duration_seconds": 9
+    },
+    {
+      "file": "dataset/phase_iv_videos/laser_10_square.mp4",
+      "type": "laser",
+      "shape": "square",
+      "duration_seconds": 10
+    }
+  ]
+}

@@ -54,6 +54,11 @@ utils/
 | `A` | Previous car image |
 | `V` | Cycle view (front/back/left/right/interior) |
 | `H` | Simulate HOLD gesture |
+| `1` | Skeleton trajectory mode |
+| `2` | Object / YOLO trajectory mode |
+| `3` | Laser trajectory mode |
+| `F` | Enroll current face for current/new user |
+| `I` | Identify current face and load profile |
 
 ---
 

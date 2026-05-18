@@ -1,0 +1,158 @@
+{
+  "users": [
+    {
+      "id": "demo_beginner",
+      "name": "Demo Beginner",
+      "mac": "00:11:22:33:44:55",
+      "level": "beginner",
+      "preferences": {
+        "theme": "calm",
+        "content": "simple",
+        "layout_bias": "center"
+      },
+      "layout": {
+        "menu_scale": 0.9,
+        "ui_side": "center"
+      },
+      "state": {
+        "last_view": "front"
+      }
+    },
+    {
+      "id": "demo_advanced",
+      "name": "Demo Advanced",
+      "mac": "AA:BB:CC:DD:EE:FF",
+      "level": "advanced",
+      "preferences": {
+        "theme": "dynamic",
+        "content": "technical",
+        "layout_bias": "right"
+      },
+      "layout": {
+        "menu_scale": 1.1,
+        "ui_side": "right"
+      },
+      "state": {
+        "last_view": "interior"
+      }
+    },
+    {
+      "id": "face_user_1779123133",
+      "name": "face_user_1779123133",
+      "mac": "",
+      "level": "beginner",
+      "preferences": {
+        "theme": "calm",
+        "content": "simple"
+      },
+      "layout": {
+        "menu_scale": 1.0,
+        "ui_side": "center"
+      },
+      "state": {
+        "last_view": "back"
+      }
+    },
+    {
+      "id": "face_user_1779128630",
+      "name": "face_user_1779128630",
+      "mac": "",
+      "level": "beginner",
+      "preferences": {
+        "theme": "calm",
+        "content": "simple"
+      },
+      "layout": {
+        "menu_scale": 1.0,
+        "ui_side": "center"
+      },
+      "state": {
+        "last_view": "back"
+      }
+    },
+    {
+      "id": "face_user_1779128650",
+      "name": "face_user_1779128650",
+      "mac": "",
+      "level": "beginner",
+      "preferences": {
+        "theme": "calm",
+        "content": "simple"
+      },
+      "layout": {
+        "menu_scale": 1.0,
+        "ui_side": "right",
+        "complexity": "simple"
+      },
+      "state": {
+        "last_view": "back"
+      }
+    },
+    {
+      "id": "face_moamen",
+      "name": "moamen",
+      "mac": "",
+      "level": "beginner",
+      "preferences": {
+        "theme": "calm",
+        "content": "simple"
+      },
+      "layout": {
+        "menu_scale": 1.0,
+        "ui_side": "center"
+      },
+      "state": {
+        "last_view": "back"
+      }
+    },
+    {
+      "id": "face_yyyyyyyy",
+      "name": "yyyyyyyy",
+      "mac": "",
+      "level": "beginner",
+      "preferences": {
+        "theme": "calm",
+        "content": "simple"
+      },
+      "layout": {
+        "menu_scale": 1.0,
+        "ui_side": "center"
+      },
+      "state": {
+        "last_view": "interior"
+      }
+    },
+    {
+      "id": "face_eslam",
+      "name": "eslam",
+      "mac": "",
+      "level": "beginner",
+      "preferences": {
+        "theme": "calm",
+        "content": "simple"
+      },
+      "layout": {
+        "menu_scale": 1.0,
+        "ui_side": "right",
+        "complexity": "simple"
+      },
+      "state": {
+        "last_view": "interior"
+      }
+    }
+  ],
+  "content": [
+    {
+      "id": "intro_car",
+      "level": "beginner",
+      "title": "Simple car overview",
+      "view": "front"
+    },
+    {
+      "id": "advanced_car",
+      "level": "advanced",
+      "title": "Detailed interior controls",
+      "view": "interior"
+    }
+  ]
+}

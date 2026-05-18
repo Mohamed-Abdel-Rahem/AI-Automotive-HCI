@@ -1,0 +1,23 @@
+{
+  "users": [
+    {
+      "id": "1234",
+      "name": "mina",
+      "mac": "11:22:33:44:55:66",
+      "level": "beginner",
+      "preferences": {
+        "theme": "calm",
+        "content": "simple",
+        "layout_bias": "center"
+      },
+      "layout": {
+        "menu_scale": 1.0,
+        "ui_side": "center"
+      },
+      "state": {
+        "last_view": "front"
+      }
+    }
+  ],
+  "content": []
+}
